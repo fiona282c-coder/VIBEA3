@@ -112,12 +112,11 @@
                 <span data-i18n="cameraSub">自然光 · 無濾鏡 · 露出眉眼</span>
               </div>
             </div>
-            <div class="camera-actions">
-              <button id="openCameraBtn" class="primary-btn" data-i18n="openCamera">開啟相機</button>
-              <button id="captureBtn" class="secondary-btn" disabled data-i18n="takePhoto">拍照</button>
-              <label class="secondary-btn file-btn"><span data-i18n="uploadPhoto">從圖庫選照片</span><input id="photoInput" type="file" accept="image/*" hidden /></label>
+            <div class="camera-actions camera-actions-clean">
+              <button id="openCameraBtn" class="primary-btn camera-main-btn" type="button" data-camera-state="closed" data-i18n="openCamera">開啟相機</button>
+              <label class="secondary-btn file-btn camera-gallery-btn"><span data-i18n="uploadPhoto">從圖庫選照片</span><input id="photoInput" type="file" accept="image/*" hidden /></label>
             </div>
-            <button id="runAnalysisBtn" class="primary-btn full" disabled data-i18n="runAnalysis">開始分析</button>
+            <button id="runAnalysisBtn" class="primary-btn full analysis-run-btn" disabled data-i18n="runAnalysis">開始分析</button>
             <div id="analysisStatus" class="status-line"></div>
           </div>
           <aside class="tip-card">
@@ -214,7 +213,7 @@
       </section>
 
       <section class="page" id="wardrobe">
-        <div class="page-head wardrobe-head"><span class="eyebrow">VIBEA STYLE BOARD</span><h2 data-i18n="wardrobeTitle">穿搭靈感</h2><p data-i18n="wardrobeSub">像 Pinterest 一樣往下滑，依你今天的妝容 vibe 找穿搭。點圖片上的標記可直接看相近單品。</p></div>
+        <div class="page-head wardrobe-head"><span class="eyebrow">VIBEA STYLE BOARD</span><h2 data-i18n="wardrobeTitle">穿搭靈感</h2><p data-i18n="wardrobeSub">像 Pinterest 一樣往下滑，依你今天的妝容 vibe 找穿搭。點圖片即可查看完整搭配與商品連結。</p></div>
         <div class="filter-bar wardrobe-filterbar">
           <select id="outfitStyleFilter"><option value="all">All</option><option value="clean">Clean</option><option value="korean">Korean</option><option value="japanese">Japanese</option><option value="editorial">Editorial</option><option value="french">French</option><option value="thai">Thai</option><option value="y2k">Y2K</option></select>
           <button class="makeup-sync" id="outfitMakeupSync" type="button">依妝容推薦：尚未選擇近期風格 · 點我選妝容</button>

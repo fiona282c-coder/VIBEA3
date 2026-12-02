@@ -622,3 +622,224 @@ body.menu-open{overflow:hidden}
 #wardrobe .vibea-feed-title span{color:#a08086}
 @media(max-width:980px){.page{padding-bottom:70px}.look-grid,.product-grid,.bag-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.home-editorial-links{grid-template-columns:1fr}.home-editorial-links button{border-right:0;border-bottom:1px solid #e7dcda}.home-editorial-links button:last-child{border-bottom:0}}
 @media(max-width:620px){.editorial-topbar{padding:14px 18px}.brand{font-size:28px}.menu-toggle span{display:none}.menu-toggle{width:44px;justify-content:center;padding:10px}.page{padding:30px 16px 64px}.hero h1{font-size:44px}.hero-visual .editorial-card{min-height:390px}.look-grid,.product-grid,.bag-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.look-copy{padding:12px}.look-copy .card-actions{display:grid;grid-template-columns:1fr}.look-copy .card-actions button{width:100%;font-size:11px}.product-card-copy{padding:11px}.product-card-copy h3{font-size:14px;min-height:0}.product-card-copy p{display:none}.product-card-bottom{display:block}.product-card-bottom strong,.product-card-bottom a{display:block;margin-top:5px}.side-menu{padding:20px 22px 30px}.side-menu-nav button{padding:15px 0}.side-menu-nav button b{font-size:20px}.editorial-footer{display:flex!important;padding-bottom:30px}}
+
+
+/* =========================================================
+   V10 — spacing + camera + reliable image presentation
+   ========================================================= */
+
+/* General mobile breathing room */
+@media(max-width:720px){
+  .page{
+    padding-left:20px !important;
+    padding-right:20px !important;
+  }
+}
+
+/* Camera controls */
+.camera-actions-clean{
+  display:grid !important;
+  grid-template-columns:1.35fr 1fr;
+  gap:16px !important;
+  margin-top:22px !important;
+}
+.camera-actions-clean > *{
+  min-height:58px;
+  width:100%;
+}
+.analysis-run-btn{
+  margin-top:20px !important;
+  min-height:58px;
+}
+.camera-main-btn[data-camera-state="open"]{
+  background:#5d4047 !important;
+  border-color:#5d4047 !important;
+}
+@media(max-width:720px){
+  .camera-actions-clean{
+    grid-template-columns:1fr !important;
+    gap:12px !important;
+  }
+  .analysis-run-btn{
+    margin-top:24px !important;
+  }
+}
+
+/* Home four cells: separate them visually instead of touching */
+.editorial-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:14px !important;
+  background:transparent !important;
+  border:0 !important;
+}
+.editorial-grid div{
+  border:1px solid #eadfdd !important;
+  border-radius:18px !important;
+  padding:20px 18px !important;
+  background:rgba(255,255,255,.92) !important;
+  min-height:104px;
+}
+@media(max-width:720px){
+  .editorial-grid{
+    gap:12px !important;
+  }
+  .editorial-grid div{
+    padding:18px 14px !important;
+    min-height:94px;
+  }
+}
+
+/* Makeup library: single, roomy cards on phones */
+.look-grid{
+  gap:28px !important;
+}
+.look-card{
+  border-radius:24px !important;
+}
+.look-photo{
+  object-position:center top !important;
+}
+@media(max-width:720px){
+  .look-grid{
+    grid-template-columns:1fr !important;
+    gap:30px !important;
+  }
+  .look-card{
+    width:100% !important;
+  }
+  .look-photo-wrap{
+    width:100% !important;
+    aspect-ratio:4/5 !important;
+    height:auto !important;
+  }
+  .look-copy{
+    padding:20px !important;
+  }
+  .look-copy h3{
+    font-size:24px !important;
+  }
+  .look-copy p{
+    font-size:14px !important;
+    line-height:1.7 !important;
+  }
+  .look-copy .card-actions{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    gap:10px !important;
+  }
+  .look-copy .card-actions button{
+    width:100% !important;
+    min-height:48px;
+    font-size:13px !important;
+  }
+}
+
+/* Product / bag catalog: retain 2 columns, increase spacing */
+.product-grid{
+  gap:24px !important;
+}
+.bag-catalog-grid{
+  gap:22px !important;
+}
+.editorial-product-card,
+.bag-catalog-card{
+  border-radius:20px !important;
+  overflow:hidden;
+}
+.product-photo-wrap{
+  min-height:220px;
+  background:#fff !important;
+}
+.product-photo,
+.bag-catalog-card img{
+  background:#fff !important;
+  object-fit:contain !important;
+}
+.bag-catalog-card img{
+  min-height:190px;
+}
+.bag-catalog-panel{
+  margin:42px 0 !important;
+}
+.shop-filters{
+  gap:16px !important;
+  margin-bottom:28px !important;
+}
+
+@media(max-width:720px){
+  .product-grid,
+  .bag-catalog-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:16px !important;
+  }
+  .product-card-copy{
+    padding:14px !important;
+  }
+  .product-card-copy h3{
+    font-size:15px !important;
+    line-height:1.35 !important;
+  }
+  .product-photo-wrap{
+    min-height:170px !important;
+  }
+  .bag-catalog-card img{
+    min-height:150px !important;
+  }
+  .bag-catalog-card>div{
+    padding:14px !important;
+  }
+}
+
+@media(max-width:390px){
+  .product-grid,
+  .bag-catalog-grid{
+    gap:12px !important;
+  }
+}
+
+
+/* V11 — clear interaction feedback for makeup learning/recent style */
+.look-card .card-actions button.action-active{
+  background:#d38a96 !important;
+  border-color:#d38a96 !important;
+  color:#fff !important;
+}
+.look-card .card-actions button.recent-active{
+  background:#5f4249 !important;
+  border-color:#5f4249 !important;
+}
+.look-card.is-recent-look{
+  border-color:#d99ba5 !important;
+  box-shadow:0 0 0 3px rgba(211,138,150,.10), 0 14px 36px rgba(106,66,76,.08) !important;
+}
+.vibea-toast{
+  position:fixed;
+  top:92px;
+  right:22px;
+  z-index:12000;
+  max-width:min(360px,calc(100vw - 44px));
+  padding:13px 17px;
+  background:#4f383e;
+  color:#fff;
+  border-radius:14px;
+  box-shadow:0 12px 35px rgba(48,30,35,.2);
+  font-size:13px;
+  line-height:1.45;
+  opacity:0;
+  transform:translateY(-10px);
+  pointer-events:none;
+  transition:.22s ease;
+}
+.vibea-toast.show{
+  opacity:1;
+  transform:translateY(0);
+}
+@media(max-width:720px){
+  .vibea-toast{
+    top:86px;
+    left:20px;
+    right:20px;
+    max-width:none;
+    text-align:center;
+  }
+}

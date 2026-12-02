@@ -133,3 +133,19 @@ and their English subtitles.
 - Added official-brand product images to Shopping and a visual product picker in Makeup Bag.
 - Reduced AI-template styling: flatter surfaces, fewer giant rounded cards, fewer gradients/shadows, more editorial spacing and hairline rules.
 - Product image sources use official brand/CDN URLs when available; local fallback is included for broken remote images.
+
+## V10 — code audit fixes
+- The seven uploaded makeup covers are embedded directly into data.js, so they display even if the assets folder is not uploaded.
+- Product photos use official-image URLs through an image proxy to avoid hotlink blocking.
+- Product fallback is inline, not dependent on assets/product-fallback.svg.
+- Face analysis uses one real camera button: first tap opens the front camera, second tap takes the photo.
+- Mobile makeup cards are one per row, with much more spacing.
+- Product and makeup-bag grids retain two columns but use larger gaps.
+- The four home TODAY'S VIBE cells are separated into a cleaner 2×2 grid.
+
+## V11 — makeup interaction fix
+- “加入學習 / Track” now visibly toggles to “✓ 已加入學習 / ✓ Tracking”.
+- “設為近期風格 / Use as recent style” now visibly toggles to “✓ 目前風格 / ✓ Current style”.
+- Added a confirmation toast after each action.
+- Learning and recent-style actions are now separate: adding a look to learning no longer silently changes the recent style.
+- Learning page counters and outfit recommendations stay synchronized.

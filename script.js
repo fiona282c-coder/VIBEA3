@@ -18,6 +18,21 @@ const store={
   set(k,v){localStorage.setItem('vibea-'+k,JSON.stringify(v))}
 };
 
+function vibeaToast(message){
+  let el=document.querySelector('#vibeaToast');
+  if(!el){
+    el=document.createElement('div');
+    el.id='vibeaToast';
+    el.className='vibea-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent=message;
+  el.classList.add('show');
+  clearTimeout(vibeaToast._timer);
+  vibeaToast._timer=setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+
 /* V5: larger wardrobe pool for Pinterest-style endless feed */
 const VIBEA_EXTRA_OUTFITS = [
   {id:'korean-cream-cardigan',style:'korean',makeup:['korean'],image:'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=84',name:{zh:'奶油針織＋深色長裙',en:'Cream Knit + Dark Maxi'},desc:{zh:'柔和奶油色與深色長裙，適合水光韓系妝。',en:'Soft cream knit with a dark maxi for dewy Korean makeup.'},items:[{label:'UNIQLO Knitwear',url:'https://www.uniqlo.com/tw/zh_TW/women/tops/knitwear'},{label:'ZARA Skirts',url:'https://www.zara.com/tw/zt/woman-skirts-l1299.html'}]},
@@ -84,10 +99,59 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSideMenu()});
 
 
 function renderLooks(){
-  $('#lookGrid').innerHTML=looks.map(l=>`<article class="look-card photo-look-card"><div class="look-photo-wrap"><img class="look-photo" src="${l.image}" alt="${l.name[lang]}" loading="lazy" onerror="this.onerror=null;this.src=\'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85\'"><span class="look-code-chip">${l.code}</span></div><div class="look-copy"><span class="eyebrow">${l.tip[lang]}</span><h3>${l.name[lang]}</h3><p class="look-tip">${l.tip[lang]}</p><p>${l.desc[lang]}</p><div class="card-actions"><button data-open-tutorial="${l.id}">${lang==='zh'?'看影片教學':'Video tutorial'}</button><button data-learn-look="${l.id}">${lang==='zh'?'加入學習':'Track'}</button><button data-top-look="${l.id}">${lang==='zh'?'設為近期風格':'Use as recent style'}</button></div></div></article>`).join('');
+  const progress=progressData();
+  $('#lookGrid').innerHTML=looks.map(l=>{
+    const learned=progress.learned.includes(l.id);
+    const recent=progress.recent===l.id;
+    return `<article class="look-card photo-look-card ${recent?'is-recent-look':''}">
+      <div class="look-photo-wrap">
+        <img class="look-photo" src="${l.image}" alt="${l.name[lang]}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85'">
+        <span class="look-code-chip">${l.code}</span>
+      </div>
+      <div class="look-copy">
+        <span class="eyebrow">${l.tip[lang]}</span>
+        <h3>${l.name[lang]}</h3>
+        <p class="look-tip">${l.tip[lang]}</p>
+        <p>${l.desc[lang]}</p>
+        <div class="card-actions">
+          <button type="button" data-open-tutorial="${l.id}">${lang==='zh'?'看影片教學':'Video tutorial'}</button>
+          <button type="button" class="${learned?'action-active':''}" data-learn-look="${l.id}">
+            ${learned?(lang==='zh'?'✓ 已加入學習':'✓ Tracking'):(lang==='zh'?'加入學習':'Track')}
+          </button>
+          <button type="button" class="${recent?'action-active recent-active':''}" data-top-look="${l.id}">
+            ${recent?(lang==='zh'?'✓ 目前風格':'✓ Current style'):(lang==='zh'?'設為近期風格':'Use as recent style')}
+          </button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
   $$('[data-open-tutorial]').forEach(b=>b.onclick=()=>openTutorial(b.dataset.openTutorial));
-  $$('[data-learn-look]').forEach(b=>b.onclick=()=>toggleLearned(b.dataset.learnLook));
-  $$('[data-top-look]').forEach(b=>b.onclick=()=>{const p=store.get('progress',{learned:[],practice:0,mistakes:{Base:0,Eyes:0,Blush:0,Lips:0},recent:''});p.recent=b.dataset.topLook;store.set('progress',p);renderProgress();renderOutfits();});
+
+  $$('[data-learn-look]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.learnLook;
+    toggleLearned(id);
+    const look=looks.find(l=>l.id===id);
+    const p=progressData();
+    vibeaToast(
+      p.learned.includes(id)
+        ?(lang==='zh'?`已加入「${look?.name.zh||''}」到學習紀錄`:`Added ${look?.name.en||''} to learning`)
+        :(lang==='zh'?`已從學習紀錄移除「${look?.name.zh||''}」`:`Removed ${look?.name.en||''} from learning`)
+    );
+    renderLooks();
+  });
+
+  $$('[data-top-look]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.topLook;
+    const p=progressData();
+    p.recent=id;
+    store.set('progress',p);
+    renderProgress();
+    renderOutfits();
+    renderLooks();
+    const look=looks.find(l=>l.id===id);
+    vibeaToast(lang==='zh'?`已設為近期風格：${look?.name.zh||''}`:`Current style set: ${look?.name.en||''}`);
+  });
 }
 const tutorialVideos={
   korean:{id:'134707202',source:'3CE / Stylenanda',url:'https://vimeo.com/134707202'},
@@ -115,7 +179,7 @@ function renderTutorialComments(){const arr=tutorialComments()[activeTutorialId]
 function renderProducts(){
   const budget=$('#budgetFilter').value, style=$('#styleFilter').value, skin=$('#skinFilter').value, cat=$('#categoryFilter').value;
   const filtered=products.filter(p=>(budget==='all'||p.price<=+budget)&&(style==='all'||p.styles.includes(style))&&(skin==='all'||p.skins.includes('all')||p.skins.includes(skin))&&(cat==='all'||p.category===cat));
-  $('#productGrid').innerHTML=filtered.map(p=>`<article class="product-card editorial-product-card"><div class="product-photo-wrap"><img class="product-photo" src="${p.image||'assets/product-fallback.svg'}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='assets/product-fallback.svg'"></div><div class="product-card-copy"><small>${p.brand} · ${p.category.toUpperCase()}</small><h3>${p.name}</h3><p>${p.note[lang]}</p><div class="product-card-bottom"><strong>NT$ ${p.price.toLocaleString()}</strong><a href="${p.url}" target="_blank" rel="noopener">${lang==='zh'?'官方連結':'Official link'} ↗</a></div></div></article>`).join('')||`<p>${lang==='zh'?'沒有符合條件的產品。':'No matching products.'}</p>`;
+  $('#productGrid').innerHTML=filtered.map(p=>`<article class="product-card editorial-product-card"><div class="product-photo-wrap"><img class="product-photo" referrerpolicy="no-referrer" src="${p.image||'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiB2aWV3Qm94PSIwIDAgOTAwIDkwMCI+CjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjZmJmNmY1Ii8+CjxyZWN0IHg9IjI4MCIgeT0iNDA1IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjIyMCIgcng9IjI4IiBmaWxsPSIjZDZhZmI2Ii8+CjxjaXJjbGUgY3g9IjQ1MCIgY3k9IjMxOCIgcj0iMTQ1IiBmaWxsPSIjZWFkOGRhIi8+Cjx0ZXh0IHg9IjQ1MCIgeT0iNzI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI1MiIgZmlsbD0iIzc4NWI2MSI+VklCRUE8L3RleHQ+Cjwvc3ZnPg=='}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiB2aWV3Qm94PSIwIDAgOTAwIDkwMCI+CjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjZmJmNmY1Ii8+CjxyZWN0IHg9IjI4MCIgeT0iNDA1IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjIyMCIgcng9IjI4IiBmaWxsPSIjZDZhZmI2Ii8+CjxjaXJjbGUgY3g9IjQ1MCIgY3k9IjMxOCIgcj0iMTQ1IiBmaWxsPSIjZWFkOGRhIi8+Cjx0ZXh0IHg9IjQ1MCIgeT0iNzI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI1MiIgZmlsbD0iIzc4NWI2MSI+VklCRUE8L3RleHQ+Cjwvc3ZnPg=='"></div><div class="product-card-copy"><small>${p.brand} · ${p.category.toUpperCase()}</small><h3>${p.name}</h3><p>${p.note[lang]}</p><div class="product-card-bottom"><strong>NT$ ${p.price.toLocaleString()}</strong><a href="${p.url}" target="_blank" rel="noopener">${lang==='zh'?'官方連結':'Official link'} ↗</a></div></div></article>`).join('')||`<p>${lang==='zh'?'沒有符合條件的產品。':'No matching products.'}</p>`;
 }
 ['budgetFilter','styleFilter','skinFilter','categoryFilter'].forEach(id=>$('#'+id).addEventListener('change',renderProducts));
 function focusMatchedMakeup(id){
@@ -309,10 +373,55 @@ $$('[data-close-outfit]').forEach(x=>x.addEventListener('click',closeOutfitDetai
 function renderNews(){ $('#newsGrid').innerHTML=news.map(n=>`<article class="news-card"><span class="eyebrow">${n.source}</span><h3>${n.title[lang]}</h3><p>${n.body[lang]}</p><a href="${n.url}" target="_blank" rel="noopener">${lang==='zh'?'閱讀來源':'Read source'} ↗</a></article>`).join('') }
 
 async function startCamera(){
-  if(!$('#consentCheck').checked){alert(lang==='zh'?'請先閱讀並勾選隱私同意。':'Please read and accept the privacy notice first.');return}
-  try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});const v=$('#cameraVideo');v.srcObject=cameraStream;v.hidden=false;$('#analysisPreview').hidden=true;$('#cameraPlaceholder').hidden=true;$('#captureBtn').disabled=false;$('#analysisStatus').textContent=lang==='zh'?'相機已開啟。':'Camera ready.';}catch(e){$('#analysisStatus').textContent=(lang==='zh'?'無法開啟相機：':'Could not open camera: ')+e.message}}
+  if(!$('#consentCheck').checked){
+    alert(lang==='zh'?'請先閱讀並勾選隱私同意。':'Please read and accept the privacy notice first.');
+    return;
+  }
+  const btn=$('#openCameraBtn');
+  const state=btn.dataset.cameraState||'closed';
+
+  if(state==='open' && cameraStream){
+    const v=$('#cameraVideo'),c=$('#captureCanvas');
+    if(!v.videoWidth||!v.videoHeight){
+      $('#analysisStatus').textContent=lang==='zh'?'相機尚未準備好，請再等一下。':'Camera is not ready yet.';
+      return;
+    }
+    c.width=v.videoWidth;
+    c.height=v.videoHeight;
+    c.getContext('2d').drawImage(v,0,0);
+    currentPhotoData=c.toDataURL('image/jpeg',.92);
+    showAnalysisPhoto(currentPhotoData);
+    cameraStream.getTracks().forEach(t=>t.stop());
+    cameraStream=null;
+    v.srcObject=null;
+    v.hidden=true;
+    btn.dataset.cameraState='closed';
+    btn.textContent=lang==='zh'?'重新開啟相機':'Open camera again';
+    return;
+  }
+
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},
+      audio:false
+    });
+    const v=$('#cameraVideo');
+    v.srcObject=cameraStream;
+    v.hidden=false;
+    $('#analysisPreview').hidden=true;
+    $('#cameraPlaceholder').hidden=true;
+    await v.play().catch(()=>{});
+    btn.dataset.cameraState='open';
+    btn.textContent=lang==='zh'?'拍照':'Take photo';
+    $('#analysisStatus').textContent=lang==='zh'?'相機已開啟，調整好位置後按「拍照」。':'Camera ready. Position your face, then tap “Take photo”.';
+  }catch(e){
+    cameraStream=null;
+    btn.dataset.cameraState='closed';
+    btn.textContent=lang==='zh'?'開啟相機':'Open camera';
+    $('#analysisStatus').textContent=(lang==='zh'?'無法開啟相機：':'Could not open camera: ')+e.message;
+  }
+}
 $('#openCameraBtn').addEventListener('click',startCamera);
-$('#captureBtn').addEventListener('click',()=>{const v=$('#cameraVideo'),c=$('#captureCanvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);currentPhotoData=c.toDataURL('image/jpeg',.92);showAnalysisPhoto(currentPhotoData);cameraStream?.getTracks().forEach(t=>t.stop());v.hidden=true;});
 $('#photoInput').addEventListener('change',e=>{if(!$('#consentCheck').checked){e.target.value='';alert(lang==='zh'?'請先勾選隱私同意。':'Please accept the privacy notice first.');return}const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{currentPhotoData=r.result;showAnalysisPhoto(r.result)};r.readAsDataURL(f)});
 function showAnalysisPhoto(src){const img=$('#analysisPreview');img.src=src;img.hidden=false;$('#cameraPlaceholder').hidden=true;$('#runAnalysisBtn').disabled=false;$('#analysisStatus').textContent=lang==='zh'?'照片已準備好。':'Photo ready.';}
 
@@ -361,14 +470,14 @@ function productForBagItem(x){
 }
 function renderBag(){
   const bag=bagData();
-  $('#bagItems').innerHTML=bag.map((x,i)=>{const p=productForBagItem(x);return `<div class="bag-item visual-bag-item">${p?`<img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='assets/product-fallback.svg'">`:`<div class="bag-item-placeholder">${(x.category||'?').slice(0,1).toUpperCase()}</div>`}<div><b>${x.name}</b><span>${x.category} · ${x.tone||'—'}</span></div><button class="text-btn" data-remove-bag="${i}">×</button></div>`}).join('')||`<span>${lang==='zh'?'尚未加入產品。':'No products yet.'}</span>`;
+  $('#bagItems').innerHTML=bag.map((x,i)=>{const p=productForBagItem(x);return `<div class="bag-item visual-bag-item">${p?`<img referrerpolicy="no-referrer" src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiB2aWV3Qm94PSIwIDAgOTAwIDkwMCI+CjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjZmJmNmY1Ii8+CjxyZWN0IHg9IjI4MCIgeT0iNDA1IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjIyMCIgcng9IjI4IiBmaWxsPSIjZDZhZmI2Ii8+CjxjaXJjbGUgY3g9IjQ1MCIgY3k9IjMxOCIgcj0iMTQ1IiBmaWxsPSIjZWFkOGRhIi8+Cjx0ZXh0IHg9IjQ1MCIgeT0iNzI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI1MiIgZmlsbD0iIzc4NWI2MSI+VklCRUE8L3RleHQ+Cjwvc3ZnPg=='">`:`<div class="bag-item-placeholder">${(x.category||'?').slice(0,1).toUpperCase()}</div>`}<div><b>${x.name}</b><span>${x.category} · ${x.tone||'—'}</span></div><button class="text-btn" data-remove-bag="${i}">×</button></div>`}).join('')||`<span>${lang==='zh'?'尚未加入產品。':'No products yet.'}</span>`;
   $$('[data-remove-bag]').forEach(b=>b.onclick=()=>{const d=bagData();d.splice(+b.dataset.removeBag,1);store.set('bag',d);renderBag()});
   renderBagCatalog(); renderBagMatch();
 }
 function renderBagCatalog(){
   const box=$('#bagCatalog'); if(!box)return;
   const bag=bagData();
-  box.innerHTML=products.map(p=>{const added=bag.some(x=>x.productId===p.id);return `<article class="bag-catalog-card"><img src="${p.image||'assets/product-fallback.svg'}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='assets/product-fallback.svg'"><div><small>${p.brand}</small><h4>${p.name}</h4><button type="button" data-add-catalog="${p.id}" ${added?'disabled':''}>${added?(lang==='zh'?'已加入':'Added'):(lang==='zh'?'加入化妝包 +':'Add to bag +')}</button></div></article>`}).join('');
+  box.innerHTML=products.map(p=>{const added=bag.some(x=>x.productId===p.id);return `<article class="bag-catalog-card"><img referrerpolicy="no-referrer" src="${p.image||'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiB2aWV3Qm94PSIwIDAgOTAwIDkwMCI+CjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjZmJmNmY1Ii8+CjxyZWN0IHg9IjI4MCIgeT0iNDA1IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjIyMCIgcng9IjI4IiBmaWxsPSIjZDZhZmI2Ii8+CjxjaXJjbGUgY3g9IjQ1MCIgY3k9IjMxOCIgcj0iMTQ1IiBmaWxsPSIjZWFkOGRhIi8+Cjx0ZXh0IHg9IjQ1MCIgeT0iNzI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI1MiIgZmlsbD0iIzc4NWI2MSI+VklCRUE8L3RleHQ+Cjwvc3ZnPg=='}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiB2aWV3Qm94PSIwIDAgOTAwIDkwMCI+CjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjZmJmNmY1Ii8+CjxyZWN0IHg9IjI4MCIgeT0iNDA1IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjIyMCIgcng9IjI4IiBmaWxsPSIjZDZhZmI2Ii8+CjxjaXJjbGUgY3g9IjQ1MCIgY3k9IjMxOCIgcj0iMTQ1IiBmaWxsPSIjZWFkOGRhIi8+Cjx0ZXh0IHg9IjQ1MCIgeT0iNzI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI1MiIgZmlsbD0iIzc4NWI2MSI+VklCRUE8L3RleHQ+Cjwvc3ZnPg=='"><div><small>${p.brand}</small><h4>${p.name}</h4><button type="button" data-add-catalog="${p.id}" ${added?'disabled':''}>${added?(lang==='zh'?'已加入':'Added'):(lang==='zh'?'加入化妝包 +':'Add to bag +')}</button></div></article>`}).join('');
   $$('[data-add-catalog]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.addCatalog);if(!p)return;const d=bagData();if(!d.some(x=>x.productId===p.id))d.push({productId:p.id,name:p.name,category:p.category,tone:p.note[lang]});store.set('bag',d);renderBag()});
 }
 $('#bagForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#bagName').value.trim();const known=products.find(p=>name.toLowerCase().includes(p.brand.toLowerCase())||p.name.toLowerCase().includes(name.toLowerCase()));const d=bagData();d.push({productId:known?.id||'',name,category:$('#bagCategory').value,tone:$('#bagTone').value.trim()});store.set('bag',d);e.target.reset();renderBag()});
@@ -403,8 +512,8 @@ function renderReviews(){const show=$('#showFlagged').checked;const d=reviewData
 function escapeHtml(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 
 function progressData(){return store.get('progress',{learned:[],practice:0,mistakes:{Base:0,Eyes:0,Blush:0,Lips:0},recent:''})}
-function toggleLearned(id){const p=progressData();p.learned=p.learned.includes(id)?p.learned.filter(x=>x!==id):[...p.learned,id];p.recent=id;store.set('progress',p);renderProgress()}
-function renderProgress(){const p=progressData();$('#learnedCount').textContent=p.learned.length;$('#practiceCount').textContent=p.practice;$('#favoriteStyle').textContent=looks.find(l=>l.id===p.recent)?.name[lang]||'—';$('#learningLookList').innerHTML=looks.map(l=>`<label class="learn-row"><span>${l.name[lang]}</span><input type="checkbox" data-progress-look="${l.id}" ${p.learned.includes(l.id)?'checked':''}></label>`).join('');$$('[data-progress-look]').forEach(x=>x.onchange=()=>toggleLearned(x.dataset.progressLook));$('#mistakeList').innerHTML=Object.entries(p.mistakes).map(([k,v])=>`<div class="mistake-row"><span>${k}</span><div class="mistake-buttons"><button data-mistake="${k}" data-delta="-1">−</button><b>${v}</b><button data-mistake="${k}" data-delta="1">＋</button></div></div>`).join('');$$('[data-mistake]').forEach(b=>b.onclick=()=>{const d=progressData();d.mistakes[b.dataset.mistake]=Math.max(0,(d.mistakes[b.dataset.mistake]||0)+(+b.dataset.delta));store.set('progress',d);renderProgress()})}
+function toggleLearned(id){const p=progressData();p.learned=p.learned.includes(id)?p.learned.filter(x=>x!==id):[...p.learned,id];store.set('progress',p);renderProgress()}
+function renderProgress(){const p=progressData();$('#learnedCount').textContent=p.learned.length;$('#practiceCount').textContent=p.practice;$('#favoriteStyle').textContent=looks.find(l=>l.id===p.recent)?.name[lang]||'—';$('#learningLookList').innerHTML=looks.map(l=>`<label class="learn-row"><span>${l.name[lang]}</span><input type="checkbox" data-progress-look="${l.id}" ${p.learned.includes(l.id)?'checked':''}></label>`).join('');$$('[data-progress-look]').forEach(x=>x.onchange=()=>{toggleLearned(x.dataset.progressLook);renderLooks()});$('#mistakeList').innerHTML=Object.entries(p.mistakes).map(([k,v])=>`<div class="mistake-row"><span>${k}</span><div class="mistake-buttons"><button data-mistake="${k}" data-delta="-1">−</button><b>${v}</b><button data-mistake="${k}" data-delta="1">＋</button></div></div>`).join('');$$('[data-mistake]').forEach(b=>b.onclick=()=>{const d=progressData();d.mistakes[b.dataset.mistake]=Math.max(0,(d.mistakes[b.dataset.mistake]||0)+(+b.dataset.delta));store.set('progress',d);renderProgress()})}
 $('#addPracticeBtn').addEventListener('click',()=>{const p=progressData();p.practice++;store.set('progress',p);renderProgress()});
 
 $('#clearLocalData').addEventListener('click',()=>{if(confirm(lang==='zh'?'確定清除這台裝置上的 VIBEA 化妝包、評價、學習紀錄與分析紀錄？':'Clear VIBEA bag, reviews, progress and analysis records on this device?')){Object.keys(localStorage).filter(k=>k.startsWith('vibea-')).forEach(k=>localStorage.removeItem(k));location.reload()}});
