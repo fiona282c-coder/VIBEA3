@@ -152,3 +152,11 @@ and their English subtitles.
 
 ## V12
 Makeup and tutorial covers preserve original proportions. Single-column makeup library through 980px. CSS and entry script cache version updated.
+
+
+## V13 — CANMAKE image
+Replaced outdated CANMAKE image with verified official Cream Cheek 05 promotional photograph. Direct image first, proxy retry on failure; external availability remains a dependency. No other features changed.
+Source: https://www.canmake.com/wp-content/uploads/2025/12/2026_3_rilakkuma_pce_cc_web_news_0206-04-1.jpg
+
+## V14
+Align the two-line menu icon vertically with MENU text; preserve mobile icon-only layout.

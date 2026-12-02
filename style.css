@@ -852,3 +852,10 @@ body.menu-open{overflow:hidden}
 #tutorialGrid .tutorial-cover {height:auto!important;aspect-ratio:auto!important;}
 #tutorialGrid .tutorial-cover img {width:100%!important;height:auto!important;object-fit:contain!important;transform:none!important;}
 @media(max-width:980px){#lookGrid {grid-template-columns:minmax(0,1fr)!important;max-width:580px;margin-inline:auto;gap:28px!important;}}
+
+/* V14: align the two-line icon as a group with MENU text. */
+#menuToggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1;}
+#menuToggle > span:first-child{line-height:1;}
+#menuToggle .menu-icon{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:20px;height:12px;flex:0 0 20px;}
+#menuToggle .menu-icon i{display:block;width:20px;height:1px;flex:0 0 1px;margin:0;transform:none;}
+@media(max-width:720px){#menuToggle > span:first-child{display:none;}#menuToggle .menu-icon{display:inline-flex;}}
