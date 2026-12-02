@@ -1,4 +1,4 @@
-import {looks,products,outfits,news,celebrityLooks,translations} from './data.js';
+import {looks,products,outfits,news,translations} from './data.js';
 import {analyzePortrait,analyzeFinishedMakeup} from './face-analysis.js';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -62,8 +62,26 @@ function t(key){return translations[lang]?.[key]||translations.zh[key]||key}
 function localize(){document.documentElement.lang=lang==='zh'?'zh-Hant':'en'; $$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t(k))el.textContent=t(k)}); $('#langToggle').textContent=lang==='zh'?'EN':'中'; renderAll();}
 $('#langToggle').addEventListener('click',()=>{lang=lang==='zh'?'en':'zh';localStorage.setItem('vibea-lang',lang);localize()});
 
-function goTo(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='tryon')renderTryon();}
+function goTo(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));closeSideMenu();window.scrollTo({top:0,behavior:'smooth'});if(id==='tryon')renderTryon();}
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.go)));
+
+function openSideMenu(){
+  const menu=$('#sideMenu'), overlay=$('#menuOverlay'), toggle=$('#menuToggle');
+  menu?.classList.add('open'); menu?.setAttribute('aria-hidden','false');
+  if(overlay) overlay.hidden=false; toggle?.setAttribute('aria-expanded','true');
+  document.body.classList.add('menu-open');
+}
+function closeSideMenu(){
+  const menu=$('#sideMenu'), overlay=$('#menuOverlay'), toggle=$('#menuToggle');
+  menu?.classList.remove('open'); menu?.setAttribute('aria-hidden','true');
+  if(overlay) overlay.hidden=true; toggle?.setAttribute('aria-expanded','false');
+  document.body.classList.remove('menu-open');
+}
+$('#menuToggle')?.addEventListener('click',openSideMenu);
+$('#menuClose')?.addEventListener('click',closeSideMenu);
+$$('[data-close-menu]').forEach(x=>x.addEventListener('click',closeSideMenu));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSideMenu()});
+
 
 function renderLooks(){
   $('#lookGrid').innerHTML=looks.map(l=>`<article class="look-card photo-look-card"><div class="look-photo-wrap"><img class="look-photo" src="${l.image}" alt="${l.name[lang]}" loading="lazy" onerror="this.onerror=null;this.src=\'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85\'"><span class="look-code-chip">${l.code}</span></div><div class="look-copy"><span class="eyebrow">${l.tip[lang]}</span><h3>${l.name[lang]}</h3><p class="look-tip">${l.tip[lang]}</p><p>${l.desc[lang]}</p><div class="card-actions"><button data-open-tutorial="${l.id}">${lang==='zh'?'看影片教學':'Video tutorial'}</button><button data-learn-look="${l.id}">${lang==='zh'?'加入學習':'Track'}</button><button data-top-look="${l.id}">${lang==='zh'?'設為近期風格':'Use as recent style'}</button></div></div></article>`).join('');
@@ -97,7 +115,7 @@ function renderTutorialComments(){const arr=tutorialComments()[activeTutorialId]
 function renderProducts(){
   const budget=$('#budgetFilter').value, style=$('#styleFilter').value, skin=$('#skinFilter').value, cat=$('#categoryFilter').value;
   const filtered=products.filter(p=>(budget==='all'||p.price<=+budget)&&(style==='all'||p.styles.includes(style))&&(skin==='all'||p.skins.includes('all')||p.skins.includes(skin))&&(cat==='all'||p.category===cat));
-  $('#productGrid').innerHTML=filtered.map((p,i)=>`<article class="product-card"><div class="product-art">${String(i+1).padStart(2,'0')}</div><small>${p.brand} · ${p.category.toUpperCase()}</small><h3>${p.name}</h3><p>${p.note[lang]}</p><strong>NT$ ${p.price.toLocaleString()}</strong><a href="${p.url}" target="_blank" rel="noopener">${lang==='zh'?'官方連結':'Official link'} ↗</a></article>`).join('')||`<p>${lang==='zh'?'沒有符合條件的產品。':'No matching products.'}</p>`;
+  $('#productGrid').innerHTML=filtered.map(p=>`<article class="product-card editorial-product-card"><div class="product-photo-wrap"><img class="product-photo" src="${p.image||'assets/product-fallback.svg'}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='assets/product-fallback.svg'"></div><div class="product-card-copy"><small>${p.brand} · ${p.category.toUpperCase()}</small><h3>${p.name}</h3><p>${p.note[lang]}</p><div class="product-card-bottom"><strong>NT$ ${p.price.toLocaleString()}</strong><a href="${p.url}" target="_blank" rel="noopener">${lang==='zh'?'官方連結':'Official link'} ↗</a></div></div></article>`).join('')||`<p>${lang==='zh'?'沒有符合條件的產品。':'No matching products.'}</p>`;
 }
 ['budgetFilter','styleFilter','skinFilter','categoryFilter'].forEach(id=>$('#'+id).addEventListener('change',renderProducts));
 function focusMatchedMakeup(id){
@@ -289,7 +307,6 @@ function closeOutfitDetail(){
 $$('[data-close-outfit]').forEach(x=>x.addEventListener('click',closeOutfitDetail));
 
 function renderNews(){ $('#newsGrid').innerHTML=news.map(n=>`<article class="news-card"><span class="eyebrow">${n.source}</span><h3>${n.title[lang]}</h3><p>${n.body[lang]}</p><a href="${n.url}" target="_blank" rel="noopener">${lang==='zh'?'閱讀來源':'Read source'} ↗</a></article>`).join('') }
-function renderCeleb(){ const map={'K-POP':'korean','90s':'french','RED':'western','Y2K':'y2k'}; $('#celebGrid').innerHTML=celebrityLooks.map(c=>`<article class="saved-card celeb-card"><div class="celeb-photo-wrap"><img class="celeb-photo" src="${c.image}" alt="${c.name[lang]}" loading="lazy" onerror="this.onerror=null;this.src=\'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85\'"><span class="celeb-chip">${c.code}</span></div><h3>${c.name[lang]}</h3><p>${c.desc[lang]}</p><button class="celeb-link" data-open-tutorial="${map[c.code]||'korean'}">${lang==='zh'?'看影片教學':'Video tutorial'} ↗</button></article>`).join(''); $$('[data-open-tutorial]').forEach(b=>b.onclick=()=>openTutorial(b.dataset.openTutorial)); }
 
 async function startCamera(){
   if(!$('#consentCheck').checked){alert(lang==='zh'?'請先閱讀並勾選隱私同意。':'Please read and accept the privacy notice first.');return}
@@ -337,8 +354,24 @@ function renderAnalysis(a){
 }
 
 function bagData(){return store.get('bag',[])}
-function renderBag(){const bag=bagData();$('#bagItems').innerHTML=bag.map((x,i)=>`<div class="bag-item"><b>${x.name}</b><span>${x.category} · ${x.tone||'—'}</span><button class="text-btn" data-remove-bag="${i}">×</button></div>`).join('')||`<span>${lang==='zh'?'尚未加入產品。':'No products yet.'}</span>`;$$('[data-remove-bag]').forEach(b=>b.onclick=()=>{const d=bagData();d.splice(+b.dataset.removeBag,1);store.set('bag',d);renderBag()});renderBagMatch();}
-$('#bagForm').addEventListener('submit',e=>{e.preventDefault();const d=bagData();d.push({name:$('#bagName').value.trim(),category:$('#bagCategory').value,tone:$('#bagTone').value.trim()});store.set('bag',d);e.target.reset();renderBag()});
+function productForBagItem(x){
+  if(x.productId)return products.find(p=>p.id===x.productId);
+  const n=(x.name||'').toLowerCase();
+  return products.find(p=>n.includes(p.brand.toLowerCase())||p.name.toLowerCase().includes(n)||n.includes(p.name.toLowerCase()));
+}
+function renderBag(){
+  const bag=bagData();
+  $('#bagItems').innerHTML=bag.map((x,i)=>{const p=productForBagItem(x);return `<div class="bag-item visual-bag-item">${p?`<img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='assets/product-fallback.svg'">`:`<div class="bag-item-placeholder">${(x.category||'?').slice(0,1).toUpperCase()}</div>`}<div><b>${x.name}</b><span>${x.category} · ${x.tone||'—'}</span></div><button class="text-btn" data-remove-bag="${i}">×</button></div>`}).join('')||`<span>${lang==='zh'?'尚未加入產品。':'No products yet.'}</span>`;
+  $$('[data-remove-bag]').forEach(b=>b.onclick=()=>{const d=bagData();d.splice(+b.dataset.removeBag,1);store.set('bag',d);renderBag()});
+  renderBagCatalog(); renderBagMatch();
+}
+function renderBagCatalog(){
+  const box=$('#bagCatalog'); if(!box)return;
+  const bag=bagData();
+  box.innerHTML=products.map(p=>{const added=bag.some(x=>x.productId===p.id);return `<article class="bag-catalog-card"><img src="${p.image||'assets/product-fallback.svg'}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='assets/product-fallback.svg'"><div><small>${p.brand}</small><h4>${p.name}</h4><button type="button" data-add-catalog="${p.id}" ${added?'disabled':''}>${added?(lang==='zh'?'已加入':'Added'):(lang==='zh'?'加入化妝包 +':'Add to bag +')}</button></div></article>`}).join('');
+  $$('[data-add-catalog]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.addCatalog);if(!p)return;const d=bagData();if(!d.some(x=>x.productId===p.id))d.push({productId:p.id,name:p.name,category:p.category,tone:p.note[lang]});store.set('bag',d);renderBag()});
+}
+$('#bagForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#bagName').value.trim();const known=products.find(p=>name.toLowerCase().includes(p.brand.toLowerCase())||p.name.toLowerCase().includes(name.toLowerCase()));const d=bagData();d.push({productId:known?.id||'',name,category:$('#bagCategory').value,tone:$('#bagTone').value.trim()});store.set('bag',d);e.target.reset();renderBag()});
 $('#clearBagBtn').addEventListener('click',()=>{store.set('bag',[]);renderBag()});
 function getShadeProfile(){const r=store.get('last-report',{}).meta||{};const undertone=r.undertone||'neutral',b=r.brightness||188;const depth=b>=208?'fair':b>=185?'light':b>=160?'medium':'tan';return {undertone,depth}}
 function shadeRecommendations(){const {undertone,depth}=getShadeProfile();const fitMap={fair:{cool:['110 PORCELAIN','110'],neutral:['109 LIGHT IVORY','109'],warm:['112 NATURAL IVORY','112']},light:{cool:['115 IVORY','115'],neutral:['120 CLASSIC IVORY','120'],warm:['118 LIGHT BEIGE','118']},medium:{cool:['122 CREAMY BEIGE','122'],neutral:['125 NUDE BEIGE','125'],warm:['128 WARM NUDE','128']},tan:{cool:['220 NATURAL BEIGE','220'],neutral:['220 NATURAL BEIGE','220'],warm:['220 NATURAL BEIGE','220']}};const fit=fitMap[depth][undertone]||fitMap.light.neutral;const blush=undertone==='warm'?['NARS ORGASM','蜜桃香檳金']:undertone==='cool'?['NARS BEHAVE','柔霧淡粉紫']:['NARS DEEP THROAT','柔和蜜桃粉'];const lip=undertone==='warm'?['Peach / Warm Rose','暖蜜桃・暖玫瑰']:undertone==='cool'?['Cool Rose / Berry','冷玫瑰・莓果']:['Rose Nude','玫瑰裸色'];return [
@@ -376,5 +409,5 @@ $('#addPracticeBtn').addEventListener('click',()=>{const p=progressData();p.prac
 
 $('#clearLocalData').addEventListener('click',()=>{if(confirm(lang==='zh'?'確定清除這台裝置上的 VIBEA 化妝包、評價、學習紀錄與分析紀錄？':'Clear VIBEA bag, reviews, progress and analysis records on this device?')){Object.keys(localStorage).filter(k=>k.startsWith('vibea-')).forEach(k=>localStorage.removeItem(k));location.reload()}});
 
-function renderAll(){renderLooks();renderTutorials();renderProducts();renderOutfits();renderNews();renderCeleb();renderBag();renderReviewOptions();renderReviews();renderProgress()}
+function renderAll(){renderLooks();renderTutorials();renderProducts();renderOutfits();renderNews();renderBag();renderReviewOptions();renderReviews();renderProgress()}
 localize();

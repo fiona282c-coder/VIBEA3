@@ -110,3 +110,26 @@ Face landmarks load the MediaPipe model from Google/CDN at runtime. If the user 
 - Tap an outfit image to open a detail modal.
 - The detail modal contains the outfit title, description, matched makeup and product/brand links.
 - Save-heart buttons remain directly on the masonry image.
+
+
+## V7 — centered mobile + button
+- The mobile bottom navigation + button is now absolutely centered at 50% of the navigation bar.
+- It remains centered across different iPhone widths.
+- Neighboring navigation items keep extra spacing so they do not collide with the center button.
+
+## V8 — Bilingual home quick cards
+Cards 06–08 now use the same i18n system as cards 01–05.
+English mode now correctly shows:
+- Outfit Recommendations
+- Makeup Tutorials
+- Smart Shopping
+and their English subtitles.
+
+
+## V9 — Editorial navigation + cover/photo refresh
+- Replaced 7 makeup cover images with the user-provided files; French cover remains unchanged.
+- Removed the celebrity-inspired page, navigation entry, data, and rendering code.
+- Replaced the desktop/mobile navigation with one right-side drawer in the requested order.
+- Added official-brand product images to Shopping and a visual product picker in Makeup Bag.
+- Reduced AI-template styling: flatter surfaces, fewer giant rounded cards, fewer gradients/shadows, more editorial spacing and hairline rules.
+- Product image sources use official brand/CDN URLs when available; local fallback is included for broken remote images.

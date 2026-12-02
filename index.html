@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="description" content="VIBEA — AI beauty, makeup learning, styling and smart shopping." />
+  <meta name="description" content="VIBEA — Personal beauty, makeup learning, styling and smart shopping." />
   <meta name="theme-color" content="#fff8f8" />
   <title>VIBEA — Your look, your vibe.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,20 +13,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
+    <header class="topbar editorial-topbar">
       <button class="brand" data-go="home">VIBEA</button>
-      <nav class="desktop-nav">
-        <button data-go="home" data-i18n="navHome">首頁</button>
-        <button data-go="analyze" data-i18n="navAnalyze">AI 臉部分析</button>
-        <button data-go="looks" data-i18n="navLooks">妝容</button>
-        <button data-go="celebrity" data-i18n="inspired">明星感妝容</button>
-        <button data-go="wardrobe" data-i18n="navStyle">穿搭</button>
-        <button data-go="shop" data-i18n="navShop">購物</button>
-        <button data-go="learn" data-i18n="navLearn">學習紀錄</button>
-      </nav>
       <div class="top-actions">
-        <button id="langToggle" class="pill-btn" aria-label="Language">EN</button>
-        <button class="ghost-btn" data-go="guide" data-i18n="guide">使用指南</button>
+        <button id="langToggle" class="lang-btn" aria-label="Language">EN</button>
+        <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="sideMenu"><span>MENU</span><i></i><i></i></button>
       </div>
     </header>
 
@@ -34,7 +25,7 @@
       <section class="page active" id="home">
         <div class="hero">
           <div class="hero-copy">
-            <span class="eyebrow">AI BEAUTY & STYLE COMPANION</span>
+            <span class="eyebrow">BEAUTY, MADE PERSONAL</span>
             <h1 class="hero-slogan"><span>Find Your Vibe.</span><br><span class="accent">Create Today’s Look With What You Already Own.</span></h1>
             <p data-i18n="heroBody">VIBEA 從臉部特徵、膚況、你的化妝包與場合出發，幫你分析、學妝、試妝、搭配穿搭，並只在真的需要時推薦產品。</p>
             <div class="hero-actions">
@@ -61,16 +52,10 @@
             </div>
           </div>
         </div>
-
-        <div class="quick-grid">
-          <button class="quick-card" data-go="analyze"><span>01</span><b data-i18n="qAnalyze">分析我的臉</b><small data-i18n="qAnalyzeSub">相機 / 上傳照片</small></button>
-          <button class="quick-card" data-go="bag"><span>02</span><b data-i18n="qBag">建立我的化妝包</b><small data-i18n="qBagSub">先用你已經有的</small></button>
-          <button class="quick-card" data-go="looks"><span>03</span><b data-i18n="qLooks">找今天的妝</b><small data-i18n="qLooksSub">8 種風格與妝效 tips</small></button>
-          <button class="quick-card celeb-quick" data-go="celebrity"><span>04</span><b data-i18n="inspired">明星感妝容</b><small>Celebrity-inspired looks</small></button>
-          <button class="quick-card" data-go="after"><span>05</span><b data-i18n="qAfter">畫完再分析</b><small data-i18n="qAfterSub">看看哪裡可以再調整</small></button>
-          <button class="quick-card" data-go="wardrobe"><span>06</span><b>穿搭推薦</b><small>依妝容推薦 · Pinterest 式瀑布流</small></button>
-          <button class="quick-card" data-go="tutorials"><span>07</span><b>妝容教學</b><small>影片教學 · 留言 · 分享成果</small></button>
-          <button class="quick-card" data-go="shop"><span>08</span><b>智慧購物</b><small>預算 · 風格 · 膚質篩選</small></button>
+        <div class="home-editorial-links" aria-label="Explore VIBEA">
+          <button data-go="analyze"><span>01</span><b data-i18n="navAnalyze">臉部分析</b><em>→</em></button>
+          <button data-go="looks"><span>02</span><b data-i18n="navLooks">妝容</b><em>→</em></button>
+          <button data-go="wardrobe"><span>03</span><b data-i18n="navStyle">穿搭</b><em>→</em></button>
         </div>
       </section>
 
@@ -189,6 +174,11 @@
             <button id="useScanBtn" class="secondary-btn full" disabled data-i18n="useScan">加入掃描結果</button>
           </div>
         </div>
+
+        <section class="bag-catalog-panel">
+          <div class="editorial-section-head"><span class="eyebrow">VIBEA PICKS</span><h3 data-i18n="bagCatalogTitle">從常見產品加入化妝包</h3><p data-i18n="bagCatalogSub">點一下即可加入，產品照來自品牌官方網站。</p></div>
+          <div id="bagCatalog" class="bag-catalog-grid"></div>
+        </section>
         <div class="panel"><div class="panel-head"><h3 data-i18n="myItems">我的產品</h3><button id="clearBagBtn" class="text-btn" data-i18n="clear">清除</button></div><div id="bagItems" class="bag-items"></div></div>
         <div class="top-look-card"><span class="eyebrow">TOP 1 FROM YOUR BAG</span><h3 id="bagTopLook">—</h3><p id="bagTopReason" data-i18n="bagEmpty">先新增至少 2 項產品，我們會開始配對。</p><div id="bagCompatibleLooks" class="mini-tags"></div></div>
         <div class="panel shade-match-panel">
@@ -230,7 +220,7 @@
           <button class="makeup-sync" id="outfitMakeupSync" type="button">依妝容推薦：尚未選擇近期風格 · 點我選妝容</button>
         </div>
         <div class="vibea-style-chips" id="outfitStyleChips" aria-label="Outfit styles"></div>
-        <div class="vibea-feed-title"><h3>For your vibe</h3><span>Tap the dots to shop the look</span></div>
+        <div class="vibea-feed-title"><h3>For your vibe</h3><span>Tap a look for details</span></div>
         <div class="outfit-grid" id="outfitGrid"></div>
       </section>
 
@@ -270,11 +260,6 @@
         <div class="learn-layout"><div class="panel"><h3 data-i18n="lookChecklist">妝容清單</h3><div id="learningLookList"></div></div><div class="panel"><h3 data-i18n="mistakes">最常卡住的步驟</h3><div id="mistakeList"></div><button id="addPracticeBtn" class="secondary-btn full" data-i18n="logPractice">記錄一次練習</button></div></div>
       </section>
 
-      <section class="page" id="celebrity">
-        <div class="page-head"><span class="eyebrow">CELEBRITY-INSPIRED LOOKS</span><h2 data-i18n="celebTitle">明星同款妝容靈感</h2><p data-i18n="celebSub">從 K-pop、紅毯與 90s 超模等公開流行美學整理「同 vibe」方向；不是明星本人代言或合作。</p></div>
-        <div id="celebGrid" class="saved-grid"></div>
-      </section>
-
       <section class="page" id="news">
         <div class="page-head"><span class="eyebrow">BEAUTY SAFETY & NEWS</span><h2 data-i18n="newsTitle">美妝新聞與成分安全</h2><p data-i18n="newsSub">優先連結監管機關與科學安全資料。這裡提供的是資訊，不取代醫療建議。</p></div>
         <div id="newsGrid" class="news-grid"></div>
@@ -294,20 +279,26 @@
       </section>
     </main>
 
-    <nav class="mobile-nav">
-      <button data-go="home" data-i18n="navHome">首頁</button>
-      <button data-go="looks" data-i18n="navLooks">妝容</button>
-      <button data-go="wardrobe" data-i18n="navStyle">穿搭</button>
-      <button class="nav-main" data-go="analyze">＋</button>
-      <button data-go="bag" data-i18n="bagShort">化妝包</button>
-      <button data-go="profile" data-i18n="me">我的</button>
-    </nav>
-
-    <footer>
-      <div><b>VIBEA</b><span data-i18n="footerLine">Beauty should feel useful, not pushy.</span></div>
-      <div class="footer-links"><button data-go="wardrobe">穿搭推薦</button><button data-go="tutorials">妝容教學</button><button data-go="shop">智慧購物</button><button data-go="news" data-i18n="news">美妝新聞</button><button data-go="reviews" data-i18n="reviews">產品評價</button><button data-go="celebrity" data-i18n="inspired">明星感妝容</button></div>
-    </footer>
+    <footer class="editorial-footer"><div><b>VIBEA</b><span data-i18n="footerLine">Beauty should feel useful, not pushy.</span></div><span>© 2026 VIBEA</span></footer>
   </div>
+
+
+  <div id="menuOverlay" class="side-menu-overlay" hidden data-close-menu></div>
+  <aside id="sideMenu" class="side-menu" aria-hidden="true" aria-label="VIBEA navigation">
+    <div class="side-menu-head"><span>VIBEA / MENU</span><button id="menuClose" type="button" aria-label="Close menu">×</button></div>
+    <nav class="side-menu-nav">
+      <button data-go="home"><span>01</span><b data-i18n="navHome">首頁</b></button>
+      <button data-go="analyze"><span>02</span><b data-i18n="navAnalyze">臉部分析</b></button>
+      <button data-go="looks"><span>03</span><b data-i18n="navLooks">妝容</b></button>
+      <button data-go="wardrobe"><span>04</span><b data-i18n="navStyle">穿搭</b></button>
+      <button data-go="shop"><span>05</span><b data-i18n="navShop">購物</b></button>
+      <button data-go="reviews"><span>06</span><b data-i18n="reviews">產品評價</b></button>
+      <button data-go="learn"><span>07</span><b data-i18n="navLearn">學習紀錄</b></button>
+      <button data-go="bag"><span>08</span><b data-i18n="bagShort">化妝包</b></button>
+      <button data-go="news"><span>09</span><b data-i18n="news">美妝新聞</b></button>
+    </nav>
+    <div class="side-menu-note">Find your vibe. Keep what works.</div>
+  </aside>
 
   <div id="tutorialModal" class="tutorial-modal" hidden>
     <div class="tutorial-modal-backdrop" data-close-tutorial></div>
