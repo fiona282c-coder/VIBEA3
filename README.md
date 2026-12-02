@@ -160,3 +160,7 @@ Source: https://www.canmake.com/wp-content/uploads/2025/12/2026_3_rilakkuma_pce_
 
 ## V14
 Align the two-line menu icon vertically with MENU text; preserve mobile icon-only layout.
+
+## V16
+- Unified mobile spacing for home and makeup cards.
+- Fixed camera placeholder overflow and honored hidden state during capture.
