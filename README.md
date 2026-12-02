@@ -149,3 +149,6 @@ and their English subtitles.
 - Added a confirmation toast after each action.
 - Learning and recent-style actions are now separate: adding a look to learning no longer silently changes the recent style.
 - Learning page counters and outfit recommendations stay synchronized.
+
+## V12
+Makeup and tutorial covers preserve original proportions. Single-column makeup library through 980px. CSS and entry script cache version updated.

@@ -843,3 +843,12 @@ body.menu-open{overflow:hidden}
     text-align:center;
   }
 }
+
+/* V12: uncropped makeup and tutorial covers */
+#lookGrid {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:28px!important;align-items:start;}
+#lookGrid .photo-look-card {min-width:0;width:100%;overflow:hidden;}
+#lookGrid .look-photo-wrap {width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;background:#faf6f4;}
+#lookGrid .look-photo {display:block;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:none!important;}
+#tutorialGrid .tutorial-cover {height:auto!important;aspect-ratio:auto!important;}
+#tutorialGrid .tutorial-cover img {width:100%!important;height:auto!important;object-fit:contain!important;transform:none!important;}
+@media(max-width:980px){#lookGrid {grid-template-columns:minmax(0,1fr)!important;max-width:580px;margin-inline:auto;gap:28px!important;}}
